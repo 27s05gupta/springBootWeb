@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 @Repository
-public abstract interface EmployeeRepository extends JpaRepository<EmployeeEntity,Long> {
+public  interface EmployeeRepository extends JpaRepository<EmployeeEntity,Long> {
 
- //   List<EmployeeEntity> findByName(String name);
+    //   List<EmployeeEntity> findByName(String name);
 }
