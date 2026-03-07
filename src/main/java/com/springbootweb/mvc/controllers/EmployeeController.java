@@ -45,10 +45,7 @@ public class   EmployeeController {
         return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(()-> new NoSuchElementException("employee not found"));
         //  return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(NoSuchElementException::new);
     }
-    @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<String> handleEmployeeNotFoundException(NoSuchElementException exception){
-        return new ResponseEntity<>("Employee not found",HttpStatus.NOT_FOUND);
-    }
+
 
 //@GetMapping
 //    public List<EmployeeDTO> getAllEmployees(@RequestParam(required=false,name="inputage") Integer age, @RequestParam(required = false) String sortBy){
