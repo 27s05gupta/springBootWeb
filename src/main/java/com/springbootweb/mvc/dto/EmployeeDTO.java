@@ -1,9 +1,12 @@
 package com.springbootweb.mvc.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import com.springbootweb.mvc.annotations.RoleValidation;
+
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
@@ -11,18 +14,32 @@ import java.time.LocalDate;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 
 public class EmployeeDTO {
 //@NotNull(message = "Required field in Emloyee:name")
 @NotBlank(message = "adjjnjnio")
   private String name;
+@Email(message="Email should be valid")
   private String email;
+@NotNull(message = "can not be null")
+@Max(value=13,message = "value should be less than 13")
+@Min(value = 10,message = "value should be more than 10")
   private Integer age;
 
   private Long id;
+
+  @PastOrPresent(message = "should be less than or equal to current date")
   private LocalDate dateOfJoining;
+
+  @AssertTrue(message = "employee should be active")
     @JsonProperty("isActive")
   private Boolean isActive;
+
+   // @Pattern(regexp = "^(ADMIN|USER)$",message = "role should be admin or user")
+    @RoleValidation
+    private String user;
 
 //    public Long getId() {
 //        return id;
@@ -72,16 +89,5 @@ public class EmployeeDTO {
 //        isActive = active;
 //    }
 
-    public EmployeeDTO(Long id, String name, String email, Integer age, LocalDate dateOfJoining, Boolean isActive) {
 
-        this.id = id;
-        this.name = name;
-        this.email = email;
-        this.age = age;
-        this.dateOfJoining = dateOfJoining;
-        this.isActive = isActive;
-    }
-
-    public EmployeeDTO() {
-    }
 }

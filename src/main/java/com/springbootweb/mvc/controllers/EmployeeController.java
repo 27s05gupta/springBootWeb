@@ -43,7 +43,7 @@ public class   EmployeeController {
     @GetMapping("/{employeeId}")
     public ResponseEntity<EmployeeDTO> getEmployeeById(@PathVariable(name = "employeeId") Long Id) {
         Optional<EmployeeDTO> dto = employeeService.getEmployeeById(Id);
-        return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(()-> new ResourceNotFOundException("employee not found"));
+        return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(()-> new ResourceNotFOundException("employee not found with id "+ Id));
         //  return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(NoSuchElementException::new);
     }
 
@@ -72,7 +72,7 @@ public class   EmployeeController {
 //}
 
     @PostMapping
-    public ResponseEntity<EmployeeDTO> createEmployee(@RequestBody @Valid EmployeeDTO employeeDTO){
+    public ResponseEntity<EmployeeDTO> createEmployee(@RequestBody  @Valid EmployeeDTO employeeDTO){
         return  new ResponseEntity<>(employeeService.createEmployee(employeeDTO), HttpStatus.CREATED);
     }
 
@@ -82,7 +82,7 @@ public class   EmployeeController {
 //}
 
     @PutMapping("/{employeeId}")
-    public ResponseEntity<EmployeeDTO> updateEmployeeById(@RequestBody EmployeeDTO employeeDTO, @PathVariable Long employeeId){
+    public ResponseEntity<EmployeeDTO> updateEmployeeById(@RequestBody @Valid EmployeeDTO employeeDTO, @PathVariable Long employeeId){
         return ResponseEntity.ok(employeeService.updateEmployeeId(employeeDTO,employeeId));
     }
 

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.springbootweb.mvc.configs.MapperConfig;
 import com.springbootweb.mvc.dto.EmployeeDTO;
 import com.springbootweb.mvc.entities.EmployeeEntity;
+import com.springbootweb.mvc.exceptions.ResourceNotFOundException;
 import com.springbootweb.mvc.repositories.EmployeeRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpRequest;
@@ -72,17 +73,13 @@ public class EmployeeService {
 
 
         boolean exists=employeeRepository.existsById(employeeId);
-        if(exists){
+        if(!exists){
+            throw new ResourceNotFOundException(" mannnn employee not found");
+        }
             EmployeeEntity employeeEntity=mapper.map(employeeDTO,EmployeeEntity.class);
             employeeEntity.setId(employeeId);
             EmployeeEntity saved=  employeeRepository.save(employeeEntity);
             return mapper.map(saved,EmployeeDTO.class);
-        }
-        else{
-            EmployeeEntity employeeEntity=mapper.map(employeeDTO,EmployeeEntity.class);
-            EmployeeEntity saved=  employeeRepository.save(employeeEntity);
-            return mapper.map(saved,EmployeeDTO.class);
-        }
        }
 
 //    public EmployeeDTO deleteEmployeeById(Long id) {
