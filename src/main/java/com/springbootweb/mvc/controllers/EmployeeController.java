@@ -30,16 +30,25 @@ public class   EmployeeController {
         this.employeeService = employeeService;
     }
 
-    @GetMapping("/{employeeId}")
-    public ResponseEntity<EmployeeDTO> getEmployeeById(@PathVariable(name = "employeeId") Long Id){
-   Optional<EmployeeDTO> dto=employeeService.getEmployeeById(Id);
-   return dto.map(emp->ResponseEntity.ok(emp)).orElse(ResponseEntity.notFound().build());
+//    @GetMapping("/{employeeId}")
+//    public ResponseEntity<EmployeeDTO> getEmployeeById(@PathVariable(name = "employeeId") Long Id){
+//   Optional<EmployeeDTO> dto=employeeService.getEmployeeById(Id);
+//   return dto.map(emp->ResponseEntity.ok(emp)).orElse(ResponseEntity.notFound().build());
 //return dto.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
 //          if(dto==null) return ResponseEntity.notFound().build();
 //return ResponseEntity.ok(dto);
+    //}
+
+    @GetMapping("/{employeeId}")
+    public ResponseEntity<EmployeeDTO> getEmployeeById(@PathVariable(name = "employeeId") Long Id) {
+        Optional<EmployeeDTO> dto = employeeService.getEmployeeById(Id);
+        return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(()-> new NoSuchElementException("employee not found"));
+        //  return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(NoSuchElementException::new);
     }
-
-
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<String> handleEmployeeNotFoundException(NoSuchElementException exception){
+        return new ResponseEntity<>("Employee not found",HttpStatus.NOT_FOUND);
+    }
 
 //@GetMapping
 //    public List<EmployeeDTO> getAllEmployees(@RequestParam(required=false,name="inputage") Integer age, @RequestParam(required = false) String sortBy){
