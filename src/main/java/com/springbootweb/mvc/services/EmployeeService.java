@@ -1,16 +1,19 @@
 package com.springbootweb.mvc.services;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.springbootweb.mvc.configs.MapperConfig;
 import com.springbootweb.mvc.dto.EmployeeDTO;
 import com.springbootweb.mvc.entities.EmployeeEntity;
 import com.springbootweb.mvc.repositories.EmployeeRepository;
 import org.modelmapper.ModelMapper;
-import org.springframework.data.util.ReflectionUtils;
+import org.springframework.http.HttpRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ReflectionUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.reflect.Field;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,14 +28,29 @@ public class EmployeeService {
     }
 
 
-    public EmployeeDTO getEmployeeById(Long id) {
-        EmployeeEntity employeeEntity= employeeRepository.findById(id).orElse(null);
-        //instead of .orElse(null);.. we can handle it in controller with ResponseEntity
-  return mapper.map(employeeEntity,EmployeeDTO.class);
-       // EmployeeEntity employeeEntity= employeeRepository.findById(id).orElse(null);
+    public Optional<EmployeeDTO> getEmployeeById(Long id) {
+//       Optional<EmployeeEntity> employeeEntity= employeeRepository.findById(id);
+//        return employeeEntity.map(emp-> mapper.map(emp,EmployeeDTO.class));
+
+        return employeeRepository.findById(id).map(emp-> mapper.map(emp,EmployeeDTO.class));
+    }
+
+
+//
+//    public Optional<EmployeeDTO> getEmployeeById(Long id) {
+//
+//        return employeeRepository.findById(id).map(employeeEntity1 -> mapper.map(employeeEntity1,EmployeeDTO.class));
+
+
+//        Optional<EmployeeEntity> employeeEntity= employeeRepository.findById(id)
+//               // .orElse(null)
+//                ;
+//        //instead of .orElse(null);.. we can handle it in controller with ResponseEntity
+//  return employeeEntity.map(employeeEntity1->mapper.map(employeeEntity1,EmployeeDTO.class));
+
        // return employeeRepository.findById(id).orElseThrow();
        //return new EmployeeDTO(employeeEntity.getId(),employeeEntity.getName(),employeeEntity.getEmail(),employeeEntity.getAge(),employeeEntity.getDateOfJoining(),employeeEntity.getIsActive());
-    }
+    //}
 
     public List<EmployeeDTO> findAll(){
         List<EmployeeEntity> employeeEntities=employeeRepository.findAll();
@@ -45,9 +63,9 @@ public class EmployeeService {
         return employeeRepository.existsById(employeeId);
     }
 
-    public void createEmployee(EmployeeEntity employeeDTO) {
+    public EmployeeDTO createEmployee(EmployeeDTO employeeDTO) {
         EmployeeEntity employeeEntity=mapper.map(employeeDTO,EmployeeEntity.class);
-        employeeRepository.save(employeeEntity);
+       return mapper.map(employeeRepository.save(employeeEntity),EmployeeDTO.class);
     }
 
     public EmployeeDTO updateEmployeeId( EmployeeDTO employeeDTO, Long employeeId) {
@@ -67,20 +85,30 @@ public class EmployeeService {
         }
        }
 
-    public EmployeeDTO deleteEmployeeById(Long id) {
+//    public EmployeeDTO deleteEmployeeById(Long id) {
+//
+//            EmployeeEntity employeeEntity = employeeRepository.findById(id).orElseThrow(() -> new RuntimeException("not found"));
+//            EmployeeDTO employeeDTO = mapper.map(employeeEntity, EmployeeDTO.class);
+//
+//            employeeRepository.deleteById(id);
+//            return employeeDTO;
+//
+//
+//    }
 
-            EmployeeEntity employeeEntity = employeeRepository.findById(id).orElseThrow(() -> new RuntimeException("not found"));
-            EmployeeDTO employeeDTO = mapper.map(employeeEntity, EmployeeDTO.class);
+    public boolean deleteEmployeeById(Long id) {
 
-            employeeRepository.deleteById(id);
-            return employeeDTO;
-
+        isExistByEmployeeId(id);
+        employeeRepository.deleteById(id);
+        return true;
 
     }
 
+
+
 //    public EmployeeDTO updatePartialData(Map<String, Object> updates, Long employeeId) {
 //        boolean exist=isExistByEmployeeId(employeeId);
-//        if(!exist) return null;
+//        if(!exist) return null;9
 //        EmployeeEntity employeeEntity =employeeRepository.findById(employeeId).get();
 //        updates.forEach((field,value)-> {
 //            Field fieldToBeUpdated = ReflectionUtils.findRequiredField(EmployeeEntity.class, field);
@@ -91,17 +119,40 @@ public class EmployeeService {
 //        return  mapper.map(employeeEntity,EmployeeDTO.class);
 //    }
 
+//    public EmployeeDTO updatePartialData(Map<String, Object> updates, Long employeeId) {
+//        boolean exist=isExistByEmployeeId(employeeId);
+//        if(!exist) return null;
+//        EmployeeEntity employeeEntity=employeeRepository.findById(employeeId).get();
+//        updates.forEach((key,value)->{
+//            Field fieldTOBeUpdated=ReflectionUtils.findRequiredField(EmployeeEntity.class,key);
+//fieldTOBeUpdated.setAccessible(true);
+//ReflectionUtis.setField(fieldTOBeUpdated,employeeEntity,value);});
+//return mapper.map(employeeRepository.save(employeeEntity),EmployeeDTO.class);
+//
+//        }
+
+
     public EmployeeDTO updatePartialData(Map<String, Object> updates, Long employeeId) {
-        boolean exist=isExistByEmployeeId(employeeId);
-        if(!exist) return null;
-        EmployeeEntity employeeEntity=employeeRepository.findById(employeeId).get();
+
+        EmployeeEntity employeeEntity=   employeeRepository.findById(employeeId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"employee not found")) ;
+        Set<String> allowed=Set.of("name","email","age","dateOfJoining","isActive");
+        ObjectMapper mappperLocal =new ObjectMapper();
         updates.forEach((key,value)->{
-            Field fieldTOBeUpdated=ReflectionUtils.findRequiredField(EmployeeEntity.class,key);
-fieldTOBeUpdated.setAccessible(true);
-ReflectionUtils.setField(fieldTOBeUpdated,employeeEntity,value);});
-return mapper.map(employeeRepository.save(employeeEntity),EmployeeDTO.class);
 
-        }
+                if(!allowed.contains(key)){
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"field not updatable"+key);
+                }
+                Field field= ReflectionUtils.findField(EmployeeEntity.class,key);
+                if(field==null){
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown field: " + key);
+                }
+                ReflectionUtils.makeAccessible(field);
+                ReflectionUtils.setField(field,EmployeeEntity.class,value);
+
+        });
+
+        return mapper.map(employeeRepository.save(employeeEntity),EmployeeDTO.class);
+
+
     }
-
-
+    }

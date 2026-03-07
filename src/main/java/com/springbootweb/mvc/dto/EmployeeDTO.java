@@ -1,19 +1,27 @@
 package com.springbootweb.mvc.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+
 
 import java.time.LocalDate;
 
 @Getter
 @Setter
-public class EmployeeDTO {
 
+public class EmployeeDTO {
+//@NotNull(message = "Required field in Emloyee:name")
+@NotBlank(message = "adjjnjnio")
   private String name;
   private String email;
   private Integer age;
+
   private Long id;
   private LocalDate dateOfJoining;
+    @JsonProperty("isActive")
   private Boolean isActive;
 
 //    public Long getId() {
@@ -65,6 +73,7 @@ public class EmployeeDTO {
 //    }
 
     public EmployeeDTO(Long id, String name, String email, Integer age, LocalDate dateOfJoining, Boolean isActive) {
+
         this.id = id;
         this.name = name;
         this.email = email;
