@@ -2,6 +2,7 @@ package com.springbootweb.mvc.controllers;
 
 import com.springbootweb.mvc.dto.EmployeeDTO;
 import com.springbootweb.mvc.entities.EmployeeEntity;
+import com.springbootweb.mvc.exceptions.ResourceNotFOundException;
 import com.springbootweb.mvc.services.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -42,7 +43,7 @@ public class   EmployeeController {
     @GetMapping("/{employeeId}")
     public ResponseEntity<EmployeeDTO> getEmployeeById(@PathVariable(name = "employeeId") Long Id) {
         Optional<EmployeeDTO> dto = employeeService.getEmployeeById(Id);
-        return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(()-> new NoSuchElementException("employee not found"));
+        return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(()-> new ResourceNotFOundException("employee not found"));
         //  return dto.map(emp -> ResponseEntity.ok(emp)).orElseThrow(NoSuchElementException::new);
     }
 
