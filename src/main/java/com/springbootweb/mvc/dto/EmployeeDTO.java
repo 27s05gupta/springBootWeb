@@ -19,7 +19,7 @@ import java.time.LocalDate;
 
 public class EmployeeDTO {
 //@NotNull(message = "Required field in Emloyee:name")
-@NotBlank(message = "adjjnjnio")
+@NotBlank(message = "there should give some name")
   private String name;
 @Email(message="Email should be valid")
   private String email;

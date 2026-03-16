@@ -21,26 +21,40 @@ public class GlobalExceptionHandler {
 //        return new ResponseEntity<>(apiError,HttpStatus.NOT_FOUND);
 //    }
 
+//    @ExceptionHandler(ResourceNotFOundException.class)
+//    public ResponseEntity<ApiError> handleResourceNotFoundException(ResourceNotFOundException exception){
+//        ApiError apiError=ApiError.builder()
+//                .status(HttpStatus.NOT_FOUND)
+//                .msg(exception.getMessage())
+//                .build();
+//        return new ResponseEntity<>(apiError,HttpStatus.NOT_FOUND);
+//    }
+
+
     @ExceptionHandler(ResourceNotFOundException.class)
-    public ResponseEntity<ApiError> handleResourceNotFoundException(ResourceNotFOundException exception){
+    public ResponseEntity<ApiResponse<?>> handleResourceNotFoundException(ResourceNotFOundException exception){
         ApiError apiError=ApiError.builder()
                 .status(HttpStatus.NOT_FOUND)
                 .msg(exception.getMessage())
                 .build();
-        return new ResponseEntity<>(apiError,HttpStatus.NOT_FOUND);
+        return errorHandler(apiError);
     }
 
+
+
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiError> handleInternalServalError(Exception exception){
+    public ResponseEntity<ApiResponse<?>> handleInternalServalError(Exception exception){
         ApiError apiError=ApiError.builder()
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .msg(exception.getMessage())
                 .build();
-        return new ResponseEntity<>(apiError,HttpStatus.INTERNAL_SERVER_ERROR);
+        return errorHandler(apiError);
+        //  return new ResponseEntity<>(apiError,HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiError> handleInputValidationExceptionErrors(MethodArgumentNotValidException exception){
+    public ResponseEntity<ApiResponse<?>> handleInputValidationExceptionErrors(MethodArgumentNotValidException exception){
         List<String> errors=exception.getBindingResult()
                 .getAllErrors()
                 .stream()
@@ -57,7 +71,13 @@ public class GlobalExceptionHandler {
                 .msg("input validation false")
                 .subErrros(errors)
                 .build();
-return new ResponseEntity<>(apiError,HttpStatus.BAD_REQUEST);
+
+        return errorHandler(apiError);
+//return new ResponseEntity<>(apiError,HttpStatus.BAD_REQUEST);
+    }
+
+    private ResponseEntity<ApiResponse<?>> errorHandler(ApiError apiError) {
+        return new ResponseEntity<>(new ApiResponse<>(apiError),apiError.getStatus());
     }
 
 }
